@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Docker ###
+.env
+backups/
+*.log
+
+### OS ###
+.DS_Store
+Thumbs.db

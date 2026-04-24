@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.myBlog.Mapper.NewsArticleMapper">
+
+    <!-- 分页查询新闻列表(带分类信息 + 标题去重) -->
+    <select id="selectPageWithCategory" resultType="com.myBlog.Dao.NewsArticle">
+        SELECT a.* FROM news_article a
+        LEFT JOIN news_hot_metrics m ON a.id = m.news_id
+        WHERE a.is_deleted = 0
+        <!-- 标题去重：同标题只保留热度最高的一条（热度相同取最新） -->
+        AND NOT EXISTS (
+            SELECT 1 FROM news_article dup
+            LEFT JOIN news_hot_metrics dm ON dup.id = dm.news_id
+            WHERE dup.title = a.title
+              AND dup.is_deleted = 0
+              AND dup.id != a.id
+              AND (COALESCE(dm.hot_score, 0) &gt; COALESCE(m.hot_score, 0)
+                   OR (COALESCE(dm.hot_score, 0) = COALESCE(m.hot_score, 0) AND dup.id &gt; a.id))
+        )
+        <if test="categoryId != null">
+            AND a.category_id = #{categoryId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR a.content LIKE CONCAT('%', #{keyword}, '%')
+                 OR a.summary LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="sourcePlatform != null and sourcePlatform != ''">
+            AND a.source_platform = #{sourcePlatform}
+        </if>
+        <if test="startTime != null">
+            AND a.publish_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND a.publish_time &lt;= #{endTime}
+        </if>
+        <choose>
+            <!-- 关键字搜索：热度70% + 时间权重30% -->
+            <when test="keyword != null and keyword != ''">
+                ORDER BY
+                    (COALESCE(m.hot_score, 0) * 0.7 +
+                     GREATEST(0, 100 - TIMESTAMPDIFF(HOUR, a.publish_time, NOW()) * 0.5) * 0.3) DESC,
+                    a.publish_time DESC
+            </when>
+            <!-- 普通浏览：时间优先60% + 热度40% -->
+            <otherwise>
+                ORDER BY
+                    (GREATEST(0, 100 - TIMESTAMPDIFF(HOUR, a.publish_time, NOW()) * 0.5) * 0.6 +
+                     COALESCE(m.hot_score, 0) * 0.4) DESC,
+                    a.publish_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 根据唯一键查询新闻 -->
+    <select id="selectByUniqueKey" resultType="com.myBlog.Dao.NewsArticle">
+        SELECT * FROM news_article
+        WHERE unique_key = #{uniqueKey}
+        LIMIT 1
+    </select>
+
+    <!-- 查询热门新闻(按发布时间降序) -->
+    <select id="selectHotNews" resultType="com.myBlog.Dao.NewsArticle">
+        SELECT a.* FROM news_article a
+        WHERE 1=1
+        ORDER BY a.publish_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 增加文章阅读量 -->
+    <update id="incrementViewCount">
+        UPDATE news_hot_metrics
+        SET view_count = view_count + 1,
+            update_time = NOW()
+        WHERE news_id = #{newsId}
+    </update>
+
+</mapper>

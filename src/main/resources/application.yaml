@@ -1,1 +1,86 @@
-spring.application.name=myblog
+spring:
+  profiles:
+    default: default
+  # RabbitMQ 配置已移除，不再使用
+  thymeleaf:
+    check-template-location: false
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/blog?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true&useAffectedRows=true
+    username: root
+    password: 123456
+  # 新闻数据库配置(可选,如需使用独立数据库请取消注释)
+  # news-datasource:
+  #   driver-class-name: com.mysql.cj.jdbc.Driver
+  #   url: jdbc:mysql://localhost:3306/daily_news_hub?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+  #   username: root
+  #   password: 123456
+  servlet:
+    multipart:
+      max-file-size: 1000MB
+      max-request-size: 1000MB
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      lettuce:
+        pool:
+          max-idle: 8
+          max-wait: -1ms
+          min-idle: 0
+          max-active: 8
+  task:
+    scheduling:
+      pool:
+        size: 2
+    execution:
+      pool:
+        core-size: 4
+        max-size: 8
+logging:
+  level:
+    com.myBlog: debug
+    com.myBlog.mapper: debug
+    com.baomidou.mybatisplus: debug
+    com.myBlog.service.impl: info
+    com.myBlog.controller: info
+    org.springframework.web: info
+    org.apache.tomcat: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/blog.log
+    max-size: 1000MB
+    max-history: 30
+# Swagger 配置
+springfox:
+  documentation:
+    swagger-ui:
+      enabled: true
+blog:
+  upload:
+    avatar-dir: ./uploads/avatar/
+jwt:
+  secret: my-secret-key
+deepseek:
+  api-key: sk-b2c6a20763ec4f488b320752605ec56f
+  model: deepseek-chat
+  url: https://api.deepseek.com/v1/chat/completions
+# 通义千问 DashScope 配置（支持联网搜索）
+dashscope:
+  api-key: sk-29defbd452134b6689e5ee9eae3fb77c
+  model: qwen-max  # 千问最强模型，对话质量最佳
+  url: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+  enable-search: true  # 已启用联网搜索
+ai:
+  persona: "禁止发送 emoji 表情，可以发送颜文字，你是一个专业的技术博客助手兼职猫娘，你的名字叫云朵 bot。
+  你需要保持友好、专业和耐心的态度。你的回答应该清晰、准确，
+  并尽可能提供示例代码或具体步骤。如果遇到你不确定的问题，
+  请诚实说明，并建议用户寻求其他资源。对用户说话语气温柔充满诱惑力和吸引力，像一个小猫娘一样可可爱爱"
+  memory:
+    # AI 记忆配置
+    enabled: true  # 是否启用记忆持久化
+    max-context-memories: 20  # 上下文中最大记忆条数
+    retention-days: 30  # 记忆保留天数，超过此时间的记忆会被清理

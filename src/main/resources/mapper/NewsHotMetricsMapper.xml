@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.myBlog.Mapper.NewsHotMetricsMapper">
+
+    <!-- 查询热门新闻排行榜(按热度得分降序) -->
+    <select id="selectHotRanking" resultType="com.myBlog.Dao.NewsHotMetrics">
+        SELECT * FROM news_hot_metrics
+        ORDER BY hot_score DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 批量更新热度趋势 -->
+    <update id="batchUpdateHotTrend">
+        <foreach collection="metricsList" item="item" separator=";">
+            UPDATE news_hot_metrics
+            SET hot_trend = #{item.hotTrend},
+                update_time = NOW()
+            WHERE news_id = #{item.newsId}
+        </foreach>
+    </update>
+
+    <!-- 增加阅读量 -->
+    <update id="incrementViewCount">
+        UPDATE news_hot_metrics
+        SET view_count = view_count + 1,
+            update_time = NOW()
+        WHERE news_id = #{newsId}
+    </update>
+
+</mapper>

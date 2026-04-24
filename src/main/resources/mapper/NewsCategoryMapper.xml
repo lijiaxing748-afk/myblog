@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.myBlog.Mapper.NewsCategoryMapper">
+
+    <!-- 查询所有分类(按排序权重降序) -->
+    <select id="selectAllOrderBySort" resultType="com.myBlog.Dao.NewsCategory">
+        SELECT * FROM news_category
+        ORDER BY sort_order DESC, create_time ASC
+    </select>
+
+</mapper>

@@ -1,4 +1,7 @@
 package com.myBlog.Mapper;
 
-public interface PostMapper {
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.myBlog.Dao.Post;
+
+public interface PostMapper extends BaseMapper<Post> {
 }

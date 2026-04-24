@@ -5,27 +5,30 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("messages")
-public class Message {
+public class Messages implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     @TableId(value = "id",type = IdType.AUTO)
     private Integer id;
     @TableField(value = "role")
     private String role;
     @TableField(value = "session_id")
     private String SessionId;
-    @TableField(value = "content")
+    @TableField(value = "content", insertStrategy = FieldStrategy.NOT_NULL, updateStrategy = FieldStrategy.NOT_NULL)
     private String content;
-    @TableField(value = "create_at",fill = FieldFill.INSERT)
+    @TableField(value = "created_at",fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
     @TableField(value = "updated_at",fill = FieldFill.UPDATE)
     private LocalDateTime updatedAt;
     @TableField(value = "user_id")
-    private Integer userId;
+    private Long userId;
 
     public Integer getId() {
         return id;
@@ -75,11 +78,11 @@ public class Message {
         this.updatedAt = updatedAt;
     }
 
-    public Integer getUserId() {
+    public Long getUserId() {
         return userId;
     }
 
-    public void setUserId(Integer userId) {
+    public void setUserId(Long userId) {
         this.userId = userId;
     }
 }

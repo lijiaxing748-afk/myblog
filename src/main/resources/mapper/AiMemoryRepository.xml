@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.myBlog.Dao.AiMemoryRepository">
+
+    <resultMap id="AiConversationMemoryResultMap" type="com.myBlog.Dao.AiConversationMemory">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="role" column="role"/>
+        <result property="content" column="content"/>
+        <result property="tokenCount" column="token_count"/>
+        <result property="timestamp" column="timestamp"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 根据用户 ID 获取最近的对话记忆 -->
+    <select id="findRecentMemoriesByUserId" resultMap="AiConversationMemoryResultMap">
+        SELECT * FROM ai_conversation_memory
+        WHERE user_id = #{userId}
+        ORDER BY timestamp DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 根据会话 ID 获取对话记忆 -->
+    <select id="findMemoriesBySessionId" resultMap="AiConversationMemoryResultMap">
+        SELECT * FROM ai_conversation_memory
+        WHERE session_id = #{sessionId}
+        ORDER BY timestamp ASC
+    </select>
+
+    <!-- 根据用户 ID 和时间范围获取对话记忆 -->
+    <select id="findMemoriesByUserIdAndTimeRange" resultMap="AiConversationMemoryResultMap">
+        SELECT * FROM ai_conversation_memory
+        WHERE user_id = #{userId}
+        AND timestamp BETWEEN #{startTime} AND #{endTime}
+        ORDER BY timestamp ASC
+    </select>
+
+    <!-- 删除指定会话的对话记忆 -->
+    <delete id="deleteBySessionId">
+        DELETE FROM ai_conversation_memory
+        WHERE session_id = #{sessionId}
+    </delete>
+
+    <!-- 删除指定时间之前的对话记忆 -->
+    <delete id="deleteMemoriesBeforeTime">
+        DELETE FROM ai_conversation_memory
+        WHERE timestamp &lt; #{beforeTime}
+    </delete>
+
+</mapper>
